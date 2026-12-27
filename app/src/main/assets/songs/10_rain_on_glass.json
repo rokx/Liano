@@ -1,0 +1,29 @@
+{
+  "title": "Rain on Glass",
+  "metronome": { "beatsPerMinute": 72 },
+  "timedNotes": [
+    {"name": "A4", "startBeat": 0, "lengthBeats": 1.5},
+    {"name": "G4", "startBeat": 1.5, "lengthBeats": 0.5},
+    {"name": "E4", "startBeat": 2.0, "lengthBeats": 2.0},
+    {"name": "F4", "startBeat": 4, "lengthBeats": 1.5},
+    {"name": "E4", "startBeat": 5.5, "lengthBeats": 0.5},
+    {"name": "D4", "startBeat": 6.0, "lengthBeats": 2.0},
+    {"name": "E4", "startBeat": 8, "lengthBeats": 1.0},
+    {"name": "A4", "startBeat": 9.0, "lengthBeats": 1.0},
+    {"name": "G4", "startBeat": 10.0, "lengthBeats": 1.0},
+    {"name": "E4", "startBeat": 11.0, "lengthBeats": 1.0},
+    {"name": "D4", "startBeat": 12, "lengthBeats": 3.0},
+    {"name": "E4", "startBeat": 15.0, "lengthBeats": 1.0},
+    {"name": "A4", "startBeat": 16, "lengthBeats": 1.5},
+    {"name": "B4", "startBeat": 17.5, "lengthBeats": 0.5},
+    {"name": "C5", "startBeat": 18.0, "lengthBeats": 2.0},
+    {"name": "B4", "startBeat": 20, "lengthBeats": 1.5},
+    {"name": "A4", "startBeat": 21.5, "lengthBeats": 0.5},
+    {"name": "G4", "startBeat": 22.0, "lengthBeats": 2.0},
+    {"name": "F4", "startBeat": 24, "lengthBeats": 1.0},
+    {"name": "E4", "startBeat": 25.0, "lengthBeats": 1.0},
+    {"name": "D4", "startBeat": 26.0, "lengthBeats": 1.0},
+    {"name": "B4", "startBeat": 27.0, "lengthBeats": 1.0},
+    {"name": "A4", "startBeat": 28, "lengthBeats": 4.0}
+  ]
+}

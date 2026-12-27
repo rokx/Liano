@@ -250,3 +250,7 @@ object MidiNoteExtractor {
     private const val NOTES_PER_OCTAVE = 12
     private val NOTE_NAMES = arrayOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 }
+
+private val midiNumbersByName = (0..127).associateBy(MidiNoteExtractor::noteName)
+
+internal fun midiNoteNumberForName(name: String): Int? = midiNumbersByName[name]

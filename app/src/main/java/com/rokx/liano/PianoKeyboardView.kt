@@ -8,7 +8,6 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
-import kotlin.math.max
 
 class PianoKeyboardView @JvmOverloads constructor(
     context: Context,
@@ -48,7 +47,6 @@ class PianoKeyboardView @JvmOverloads constructor(
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.rgb(40, 40, 46)
         textAlign = Paint.Align.CENTER
-        textSize = 24f
     }
 
     private val pressedNotes = mutableSetOf<Int>()
@@ -94,6 +92,8 @@ class PianoKeyboardView @JvmOverloads constructor(
         invalidate()
     }
 
+    fun hasSuggestion(): Boolean = suggestedNotes.isNotEmpty()
+
     fun clearSuggestedNotes() {
         suggestedNotes.clear()
         invalidate()
@@ -108,6 +108,7 @@ class PianoKeyboardView @JvmOverloads constructor(
 
         val whiteKeyWidth = contentWidth / whiteNotes.size.toFloat()
         val whiteKeyHeight = contentHeight.toFloat()
+        labelPaint.textSize = minOf(whiteKeyWidth * 0.65f, whiteKeyHeight * 0.19f, 16f * resources.displayMetrics.density)
         val top = paddingTop.toFloat()
         val bottom = top + whiteKeyHeight
 
@@ -125,11 +126,11 @@ class PianoKeyboardView @JvmOverloads constructor(
             canvas.drawRect(rect, strokePaint)
 
             if (noteNumber % NOTES_PER_OCTAVE == 0) {
-                canvas.drawText(MidiNoteExtractor.noteName(noteNumber), rect.centerX(), bottom - 18f, labelPaint)
+                canvas.drawText(MidiNoteExtractor.noteName(noteNumber), rect.centerX(), bottom - whiteKeyHeight * 0.09f, labelPaint)
             }
         }
 
-        val blackKeyWidth = max(18f, whiteKeyWidth * 0.58f)
+        val blackKeyWidth = whiteKeyWidth * BLACK_KEY_RATIO
         val blackKeyHeight = whiteKeyHeight * 0.62f
         for (noteNumber in firstNote..lastNote) {
             if (!isBlackKey(noteNumber)) continue
@@ -160,6 +161,7 @@ class PianoKeyboardView @JvmOverloads constructor(
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                parent?.requestDisallowInterceptTouchEvent(true)
                 val index = event.actionIndex
                 updatePointerNote(event.getPointerId(index), noteAt(event.getX(index), event.getY(index)))
             }
@@ -211,7 +213,7 @@ class PianoKeyboardView @JvmOverloads constructor(
                 if (!isBlackKey(note)) continue
                 val precedingWhiteCount = (firstNote until note).count { !isBlackKey(it) }
                 val center = precedingWhiteCount * keyWidth
-                if (localX in (center - keyWidth * 0.29f)..(center + keyWidth * 0.29f)) return note
+                if (localX in (center - keyWidth * BLACK_KEY_RATIO / 2f)..(center + keyWidth * BLACK_KEY_RATIO / 2f)) return note
             }
         }
         return whiteNotes.getOrNull((localX / keyWidth).toInt().coerceAtMost(whiteNotes.lastIndex))
@@ -221,6 +223,7 @@ class PianoKeyboardView @JvmOverloads constructor(
         noteNumber % NOTES_PER_OCTAVE in BLACK_KEY_OFFSETS
 
     private companion object {
+        private const val BLACK_KEY_RATIO = 0.58f
         private const val DEFAULT_FIRST_NOTE = 48
         private const val DEFAULT_LAST_NOTE = 83
         private const val NOTES_PER_OCTAVE = 12

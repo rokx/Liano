@@ -236,7 +236,7 @@ class NoteBandView @JvmOverloads constructor(
 
     private fun currentBeatWidth(): Float {
         val contentWidth = width - paddingLeft - paddingRight
-        return if (contentWidth > 0) max(MIN_BEAT_WIDTH_PX, contentWidth / VISIBLE_BEATS) else 0f
+        return if (contentWidth > 0) contentWidth / VISIBLE_BEATS else 0f
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -292,15 +292,19 @@ class NoteBandView @JvmOverloads constructor(
         val targetX = paddingLeft + contentWidth * 0.42f
         val beatWidth = currentBeatWidth()
 
-        val staffLeft = paddingLeft + 86f
-        val staffRight = width - paddingRight - 20f
-        val lineSpacing = max(15f, contentHeight / 15f)
+        val lineSpacing = minOf(contentHeight / 15f, beatWidth / 4f)
+        val staffLeft = paddingLeft + lineSpacing * 3f
+        val staffRight = width - paddingRight - lineSpacing
+        staffPaint.strokeWidth = max(1f, lineSpacing * 0.09f)
+        cursorPaint.strokeWidth = max(2f, lineSpacing * 0.16f)
+        notePaint.strokeWidth = staffPaint.strokeWidth
+        activeNotePaint.strokeWidth = staffPaint.strokeWidth
         val visibleStaves = visibleStaves()
         val singleStaffTop = paddingTop + (contentHeight - lineSpacing * 4f) / 2f
         val trebleStaffTop = if (visibleStaves == setOf(Staff.TREBLE)) {
             singleStaffTop
         } else {
-            paddingTop + contentHeight * 0.08f
+            paddingTop + (contentHeight - lineSpacing * 11.1f) / 2f
         }
         val bassStaffTop = if (visibleStaves == setOf(Staff.BASS)) {
             singleStaffTop
@@ -314,7 +318,7 @@ class NoteBandView @JvmOverloads constructor(
         if (Staff.BASS in visibleStaves) {
             drawStaff(canvas, staffLeft, staffRight.toFloat(), bassStaffTop, lineSpacing)
         }
-        drawClefs(canvas, paddingLeft + 18f, trebleStaffTop, bassStaffTop, lineSpacing, visibleStaves)
+        drawClefs(canvas, paddingLeft + lineSpacing * 0.4f, trebleStaffTop, bassStaffTop, lineSpacing, visibleStaves)
 
         val cursorTop = if (Staff.TREBLE in visibleStaves) {
             trebleStaffTop - lineSpacing * 1.5f
@@ -342,7 +346,7 @@ class NoteBandView @JvmOverloads constructor(
             if (x < paddingLeft || x > width - paddingRight) return@forEach
 
             val y = noteY(mark.noteName, trebleStaffTop, bassStaffTop, lineSpacing)
-            canvas.drawCircle(x, y, 11f, inputPaint)
+            canvas.drawCircle(x, y, lineSpacing * 0.4f, inputPaint)
         }
 
         songNotes.forEach { note ->
@@ -355,13 +359,16 @@ class NoteBandView @JvmOverloads constructor(
 
             canvas.save()
             canvas.rotate(-18f, x, y)
-            canvas.drawOval(x - 18f, y - 13f, x + 18f, y + 13f, paint)
+            val rx = lineSpacing * 0.68f
+            val ry = lineSpacing * 0.48f
+            canvas.drawOval(x - rx, y - ry, x + rx, y + ry, paint)
             canvas.restore()
 
-            canvas.drawLine(x + 15f, y, x + 15f, y - 82f, paint)
+            val stemX = x + rx * 0.85f
+            canvas.drawLine(stemX, y, stemX, y - lineSpacing * 3f, paint)
 
             if (note.name == "C4") {
-                canvas.drawLine(x - 30f, y, x + 30f, y, staffPaint)
+                canvas.drawLine(x - lineSpacing, y, x + lineSpacing, y, staffPaint)
             }
         }
     }
@@ -427,7 +434,6 @@ class NoteBandView @JvmOverloads constructor(
         private const val TREBLE_C4_STAFF_POSITION = 5f
         private const val BASS_C4_STAFF_POSITION = -1f
         private const val STAFF_POSITION_PER_STEP = 0.5f
-        private const val MIN_BEAT_WIDTH_PX = 100f
         private const val VISIBLE_BEATS = 5f
         private const val TREBLE_CLEF = "\uD834\uDD1E"
         private const val BASS_CLEF = "\uD834\uDD22"

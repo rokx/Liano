@@ -1,4 +1,17 @@
 <resources>
     <string name="app_name">Liano</string>
     <string name="app_logo">Liano app logo</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="checking_updates">Checking GitHub…</string>
+    <string name="github_releases">GitHub releases</string>
+    <string name="update_check_failed">Couldn’t check for updates</string>
+    <string name="update_retry">Check your connection or try GitHub again later.</string>
+    <string name="retry">Retry</string>
+    <string name="up_to_date">Liano is up to date</string>
+    <string name="installed_version">Installed version %1$s. No newer stable release is available.</string>
+    <string name="update_available">Update available</string>
+    <string name="update_versions">Installed %1$s\nAvailable %2$s</string>
+    <string name="later">Later</string>
+    <string name="download_update">Download</string>
+    <string name="browser_unavailable">Couldn’t open GitHub. Check that a browser is installed.</string>
 </resources>

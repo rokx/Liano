@@ -15,6 +15,12 @@ The app is designed for landscape use and supports both microphone pitch detecti
 - Hideable one-octave touch keyboard for testing songs without USB MIDI hardware
 - Fullscreen landscape interface for focused practice
 
+## Song difficulty
+
+Each song card shows an estimated difficulty from 1 (easiest) to 10 (hardest). The calculation uses the pace of note changes, rhythmic variation, jumps within each hand, simultaneous notes, two-hand coordination, and the number of steps. Notes below middle C count as left-hand notes.
+
+The rating covers the full arrangement at its original tempo or the tempo assigned during MIDI import. The BPM on the card reflects the player's speed setting, so slowing down practice leaves the rating unchanged.
+
 ## Screens
 
 - Song selection: choose a built-in exercise or import a MIDI file.
@@ -64,6 +70,12 @@ The debug APK is generated in:
 ```text
 app/build/outputs/apk/debug/
 ```
+
+## Checking for updates
+
+Choose **Check for updates** on the main menu to compare your installed version with the latest stable [Liano release](https://github.com/rokx/Liano/releases). When an update is available, choose **Download** to open the APK link in your browser or **GitHub releases** to review the release notes. If the APK is still being published, the release page remains available.
+
+Liano also checks at startup and only prompts when a newer version is available.
 
 ## Publishing releases
 

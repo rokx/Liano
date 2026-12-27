@@ -1,0 +1,27 @@
+{
+  "title": "Lantern Walk",
+  "metronome": { "beatsPerMinute": 64 },
+  "timedNotes": [
+    {"name": "C3", "startBeat": 0, "lengthBeats": 2.0},
+    {"name": "E3", "startBeat": 2.0, "lengthBeats": 1.0},
+    {"name": "G3", "startBeat": 3.0, "lengthBeats": 1.0},
+    {"name": "F3", "startBeat": 4, "lengthBeats": 2.0},
+    {"name": "E3", "startBeat": 6.0, "lengthBeats": 1.0},
+    {"name": "D3", "startBeat": 7.0, "lengthBeats": 1.0},
+    {"name": "C3", "startBeat": 8, "lengthBeats": 1.0},
+    {"name": "D3", "startBeat": 9.0, "lengthBeats": 1.0},
+    {"name": "E3", "startBeat": 10.0, "lengthBeats": 2.0},
+    {"name": "G3", "startBeat": 12, "lengthBeats": 4.0},
+    {"name": "A3", "startBeat": 16, "lengthBeats": 2.0},
+    {"name": "G3", "startBeat": 18.0, "lengthBeats": 1.0},
+    {"name": "E3", "startBeat": 19.0, "lengthBeats": 1.0},
+    {"name": "F3", "startBeat": 20, "lengthBeats": 2.0},
+    {"name": "G3", "startBeat": 22.0, "lengthBeats": 1.0},
+    {"name": "A3", "startBeat": 23.0, "lengthBeats": 1.0},
+    {"name": "G3", "startBeat": 24, "lengthBeats": 1.0},
+    {"name": "F3", "startBeat": 25.0, "lengthBeats": 1.0},
+    {"name": "E3", "startBeat": 26.0, "lengthBeats": 1.0},
+    {"name": "D3", "startBeat": 27.0, "lengthBeats": 1.0},
+    {"name": "C3", "startBeat": 28, "lengthBeats": 4.0}
+  ]
+}

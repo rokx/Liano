@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.text.style.RelativeSizeSpan
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
@@ -22,6 +23,7 @@ import android.widget.LinearLayout
 import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.RadioButton
+import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -31,16 +33,22 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.text.buildSpannedString
+import androidx.core.text.inSpans
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import be.tarsos.dsp.AudioDispatcher
 import be.tarsos.dsp.io.android.AudioDispatcherFactory
 import be.tarsos.dsp.pitch.PitchProcessor
 import org.json.JSONArray
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 import kotlin.math.log2
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -70,7 +78,9 @@ class MainActivity : AppCompatActivity() {
                 lane = notes.distinct().indexOf(note)
             )
         }
-    )
+    ) {
+        val difficulty = songDifficulty(visualNotes, metronomeSettings.beatsPerMinute)
+    }
 
     private enum class HandSelection(val label: String) {
         BOTH("Both hands"),
@@ -123,7 +133,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var noteBand: NoteBandView
     private lateinit var playContainer: View
     private lateinit var sheetSelectionContainer: View
-    private lateinit var sheetButtonContainer: LinearLayout
+    private lateinit var sheetButtonContainer: ButtonGrid
     private lateinit var backToMenuButton: Button
     private lateinit var pausePlaybackButton: Button
     private lateinit var handSelectionButton: Button
@@ -137,6 +147,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var openMetronomeButton: Button
     private lateinit var openUserSettingsButton: Button
     private lateinit var appVersionText: TextView
+    private lateinit var updateButton: Button
+    private var checkingUpdates = false
+    private var manualUpdateCheck = false
     private lateinit var activeUserText: TextView
     private lateinit var activeUserProgress: ProgressBar
     private lateinit var metronomeContainer: View
@@ -157,7 +170,8 @@ class MainActivity : AppCompatActivity() {
     private var isSheetMetronomeSoundEnabled = false
     private val userProfiles = mutableListOf<UserProfile>()
     private lateinit var activeUserId: String
-    private var availableSongCount = 0
+    private var bundledTitles = emptySet<String>()
+    private val availableSongCount: Int get() = bundledTitles.size
     private val keyboardHiddenViewVisibilities = mutableMapOf<View, Int>()
 
     private val midiPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -168,6 +182,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enterFullscreen()
         setContentView(R.layout.activity_main)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainRoot)) { view, insets ->
+            val safe = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            view.setPadding(safe.left, safe.top, safe.right, safe.bottom)
+            insets
+        }
 
         pitchText = findViewById(R.id.pitchText)
 
@@ -315,7 +334,15 @@ class MainActivity : AppCompatActivity() {
         updateSheetPlaybackModeButton()
         appVersionText.text = currentVersionName()
         startSelectedInput()
-        mainHandler.postDelayed(::checkForAppUpdate, UPDATE_CHECK_DELAY_MS)
+        updateButton = findViewById(R.id.checkUpdatesButton)
+        val startupCheck = lifecycleScope.launch {
+            delay(UPDATE_CHECK_DELAY_MS)
+            checkForAppUpdate(manual = false)
+        }
+        updateButton.setOnClickListener {
+            startupCheck.cancel()
+            checkForAppUpdate(manual = true)
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -335,7 +362,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupSheetButtons() {
         val songs = loadSongsFromAssets()
-        availableSongCount = songs.size
+        bundledTitles = songs.map { it.title }.toSet()
         songs.forEach(::addSongButton)
     }
 
@@ -343,25 +370,32 @@ class MainActivity : AppCompatActivity() {
         val button = Button(this).apply {
             background = ContextCompat.getDrawable(this@MainActivity, R.drawable.bg_song_button)
             setTextColor(ContextCompat.getColor(this@MainActivity, android.R.color.black))
-            text = song.title
+            tag = song
+            updateSongLabel(song)
             textSize = 18f
-            setPadding(24, 14, 24, 14)
+            isAllCaps = false
+            val padding = (12 * resources.displayMetrics.density).toInt()
+            minimumHeight = padding * 5
+            setPadding(padding, padding, padding, padding)
             setOnClickListener {
                 openSong(song)
             }
         }
 
-        val params = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            setMargins(0, 0, 0, 12)
-        }
+        sheetButtonContainer.addView(button, if (addToTop) 0 else -1)
+    }
 
-        if (addToTop) {
-            sheetButtonContainer.addView(button, 0, params)
-        } else {
-            sheetButtonContainer.addView(button, params)
+    private fun Button.updateSongLabel(song: SheetSong) {
+        val played = song.title in activeUser().playedSongs
+        text = buildSpannedString {
+            append(song.title)
+            append("\n")
+            inSpans(RelativeSizeSpan(0.76f)) {
+                append(defaultHandSelection(song).label)
+                append(" · ${playbackBpmFor(song)} BPM")
+                append("\nDifficulty ${song.difficulty}/10")
+                if (played) append(" · Played")
+            }
         }
     }
 
@@ -589,6 +623,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showSheetSelection() {
+        greatWorkText.animate().cancel()
+        greatWorkText.alpha = 0f
         noteBand.pausePlayback()
         stopSheetMetronomeSound()
         hidePracticeHint()
@@ -840,10 +876,14 @@ class MainActivity : AppCompatActivity() {
     private fun updateActiveUserUi() {
         if (!::activeUserText.isInitialized || userProfiles.isEmpty()) return
         val user = activeUser()
-        val played = user.playedSongs.size.coerceAtMost(availableSongCount)
+        val played = bundledTitles.count { it in user.playedSongs }
         val progress = if (availableSongCount == 0) 0 else played * 100 / availableSongCount
         activeUserText.text = "${user.name}: $played/$availableSongCount songs · ${user.speedPercent}% speed"
         activeUserProgress.progress = progress
+        for (index in 0 until sheetButtonContainer.childCount) {
+            val button = sheetButtonContainer.getChildAt(index) as Button
+            button.updateSongLabel(button.tag as SheetSong)
+        }
     }
 
     private fun showUserSettings() {
@@ -868,7 +908,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 rows.addView(header)
-                val played = user.playedSongs.size.coerceAtMost(availableSongCount)
+                val played = bundledTitles.count { it in user.playedSongs }
                 rows.addView(TextView(this).apply {
                     text = "Knowledge: $played of $availableSongCount songs played"
                 })
@@ -901,7 +941,7 @@ class MainActivity : AppCompatActivity() {
         content.addView(nameInput)
         val dialog = AlertDialog.Builder(this)
             .setTitle("User settings")
-            .setView(content)
+            .setView(ScrollView(this).apply { addView(content) })
             .setNegativeButton("Close", null)
             .setPositiveButton("Add user", null)
             .create()
@@ -963,52 +1003,61 @@ class MainActivity : AppCompatActivity() {
             .apply()
     }
 
-    private fun checkForAppUpdate() {
-        Thread {
-            runCatching {
-                val connection = (URL(LATEST_RELEASE_API_URL).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = UPDATE_CONNECT_TIMEOUT_MS
-                    readTimeout = UPDATE_READ_TIMEOUT_MS
-                    requestMethod = "GET"
-                    setRequestProperty("Accept", "application/vnd.github+json")
-                    setRequestProperty("User-Agent", "Liano-Android")
-                }
-                try {
-                    if (connection.responseCode !in 200..299) return@runCatching
-                    val release = connection.inputStream.bufferedReader().use { JSONObject(it.readText()) }
-                    val latestVersion = release.optString("tag_name").trimStart('v')
-                    if (!isNewerVersion(latestVersion, currentVersionName())) return@runCatching
+    private fun checkForAppUpdate(manual: Boolean) {
+        // A tap during the automatic request should reuse its result.
+        if (manual) {
+            manualUpdateCheck = true
+            updateButton.isEnabled = false
+            updateButton.setText(R.string.checking_updates)
+        }
+        if (checkingUpdates) return
+        checkingUpdates = true
+        val installed = currentVersionName()
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { fetchLatestRelease(installed) }
+            }
+            if (isFinishing || isDestroyed) return@launch
+            val showStatus = manualUpdateCheck
+            checkingUpdates = false
+            manualUpdateCheck = false
+            updateButton.isEnabled = true
+            updateButton.setText(R.string.check_updates)
 
-                    val releasePageUrl = release.optString("html_url", RELEASES_PAGE_URL)
-                    val assets = release.optJSONArray("assets") ?: JSONArray()
-                    val apkUrl = (0 until assets.length())
-                        .map { assets.getJSONObject(it) }
-                        .firstOrNull { it.optString("name").endsWith(".apk", ignoreCase = true) }
-                        ?.optString("browser_download_url")
-                        .orEmpty()
-                        .ifBlank { releasePageUrl }
-                    runOnUiThread { showUpdateAvailable(latestVersion, apkUrl, releasePageUrl) }
-                } finally {
-                    connection.disconnect()
+            val release = result.getOrNull()
+            if (release == null && !showStatus) return@launch
+            val dialog = AlertDialog.Builder(this@MainActivity)
+                .setNeutralButton(R.string.github_releases) { _, _ ->
+                    openWebAddress(release?.pageUrl ?: RELEASES_PAGE)
+                }
+            when {
+                result.isFailure -> dialog
+                    .setTitle(R.string.update_check_failed)
+                    .setMessage(R.string.update_retry)
+                    .setPositiveButton(R.string.retry) { _, _ -> checkForAppUpdate(manual = true) }
+                    .setNegativeButton(android.R.string.cancel, null)
+                release == null -> dialog
+                    .setTitle(R.string.up_to_date)
+                    .setMessage(getString(R.string.installed_version, installed))
+                    .setPositiveButton(android.R.string.ok, null)
+                else -> {
+                    dialog.setTitle(R.string.update_available)
+                        .setMessage(getString(R.string.update_versions, installed, release.tag))
+                        .setNegativeButton(R.string.later, null)
+                    release.apkUrl?.let { url ->
+                        dialog.setPositiveButton(R.string.download_update) { _, _ -> openWebAddress(url) }
+                    }
                 }
             }
-        }.start()
-    }
-
-    private fun showUpdateAvailable(version: String, apkUrl: String, releasePageUrl: String) {
-        if (isFinishing || isDestroyed) return
-        AlertDialog.Builder(this)
-            .setTitle("Update available")
-            .setMessage("Liano $version is available.")
-            .setPositiveButton("Download") { _, _ -> openWebAddress(apkUrl) }
-            .setNeutralButton("Release page") { _, _ -> openWebAddress(releasePageUrl) }
-            .setNegativeButton("Later", null)
-            .show()
+            dialog.show()
+        }
     }
 
     private fun openWebAddress(address: String) {
         runCatching {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(address)))
+        }.onFailure {
+            Toast.makeText(this, R.string.browser_unavailable, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -1016,18 +1065,6 @@ class MainActivity : AppCompatActivity() {
         @Suppress("DEPRECATION")
         packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
     }.getOrDefault("")
-
-    private fun isNewerVersion(candidate: String, current: String): Boolean {
-        val candidateParts = candidate.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
-        val currentParts = current.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
-        val length = max(candidateParts.size, currentParts.size)
-        repeat(length) { index ->
-            val candidatePart = candidateParts.getOrElse(index) { 0 }
-            val currentPart = currentParts.getOrElse(index) { 0 }
-            if (candidatePart != currentPart) return candidatePart > currentPart
-        }
-        return false
-    }
 
     private fun requestMicPermission() {
         stopUsbPianoInput()
@@ -1192,6 +1229,10 @@ class MainActivity : AppCompatActivity() {
         testKeyboardView.visibility = if (show) View.VISIBLE else View.GONE
         testKeyboardToggleButton.text = if (show) "Hide test keys" else "Show test keys"
         setKeyboardFocusedLayout(show)
+        if (hintTargetNote != null) {
+            val showingHint = practiceHintKeyboardView.isShown || testKeyboardView.hasSuggestion()
+            if (showingHint) showPracticeHintIfStillWaiting()
+        }
         if (!show) {
             pressedMidiNotes.toList().forEach(testPianoSound::noteOff)
             setPressedMidiNotes(emptySet())
@@ -1279,6 +1320,12 @@ class MainActivity : AppCompatActivity() {
         if (targetNote != exercise.currentNote()) return
 
         val targetNoteNumber = midiNoteNumberForName(targetNote) ?: return
+        if (testKeyboardView.isShown && targetNoteNumber in TEST_KEYBOARD_FIRST_NOTE..TEST_KEYBOARD_LAST_NOTE) {
+            testKeyboardView.setSuggestedNotes(setOf(targetNoteNumber))
+            practiceHintKeyboardView.visibility = View.GONE
+            return
+        }
+        testKeyboardView.clearSuggestedNotes()
         practiceHintKeyboardView.setSuggestedNotes(setOf(targetNoteNumber))
         practiceHintKeyboardView.visibility = View.VISIBLE
     }
@@ -1286,6 +1333,7 @@ class MainActivity : AppCompatActivity() {
     private fun hidePracticeHint() {
         practiceHintKeyboardView.removeCallbacks(showHintRunnable)
         hintTargetNote = null
+        testKeyboardView.clearSuggestedNotes()
         practiceHintKeyboardView.clearSuggestedNotes()
         practiceHintKeyboardView.visibility = View.GONE
     }
@@ -1318,13 +1366,6 @@ class MainActivity : AppCompatActivity() {
         val octave = noteNumber / 12 - 1
 
         return "$name$octave"
-    }
-
-    private fun midiNoteNumberForName(noteName: String): Int? {
-        val match = NOTE_NAME_PATTERN.matchEntire(noteName) ?: return null
-        val pitchClass = NOTE_NAME_TO_OFFSET[match.groupValues[1]] ?: return null
-        val octave = match.groupValues[2].toIntOrNull() ?: return null
-        return (octave + 1) * NOTES_PER_OCTAVE + pitchClass
     }
 
     override fun onDestroy() {
@@ -1375,7 +1416,6 @@ class MainActivity : AppCompatActivity() {
         private const val LEGACY_MIDI_MIME_TYPE = "audio/x-midi"
         private const val OCTET_STREAM_MIME_TYPE = "application/octet-stream"
         private const val ANY_FILE_MIME_TYPE = "*/*"
-        private const val NOTES_PER_OCTAVE = 12
         private const val NOTE_HINT_DELAY_MS = 5_000L
         private const val DEFAULT_USER_SPEED_PERCENT = 50
         private const val MIN_USER_SPEED_PERCENT = 25
@@ -1384,28 +1424,8 @@ class MainActivity : AppCompatActivity() {
         private const val USER_PROFILES_KEY = "profiles"
         private const val ACTIVE_USER_KEY = "active_user"
         private const val UPDATE_CHECK_DELAY_MS = 1_500L
-        private const val UPDATE_CONNECT_TIMEOUT_MS = 4_000
-        private const val UPDATE_READ_TIMEOUT_MS = 4_000
-        private const val LATEST_RELEASE_API_URL = "https://api.github.com/repos/rokx/Liano/releases/latest"
-        private const val RELEASES_PAGE_URL = "https://github.com/rokx/Liano/releases"
-        private const val MIDDLE_C_MIDI_NOTE = 60
         private const val TEST_KEYBOARD_FIRST_NOTE = 60
         private const val TEST_KEYBOARD_LAST_NOTE = 72
-        private val NOTE_NAME_PATTERN = Regex("^([A-G]#?)(-?\\d+)$")
         private val NOTE_OCTAVE_SUFFIX_PATTERN = Regex("-?\\d+$")
-        private val NOTE_NAME_TO_OFFSET = mapOf(
-            "C" to 0,
-            "C#" to 1,
-            "D" to 2,
-            "D#" to 3,
-            "E" to 4,
-            "F" to 5,
-            "F#" to 6,
-            "G" to 7,
-            "G#" to 8,
-            "A" to 9,
-            "A#" to 10,
-            "B" to 11
-        )
     }
 }
