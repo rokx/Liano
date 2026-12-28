@@ -1,0 +1,20 @@
+<resources>
+    <string name="song_c_major_climb">C Major Climb</string>
+    <string name="song_gentle_harmony">Gentle Harmony</string>
+    <string name="song_steps_and_skips">Steps and Skips</string>
+    <string name="song_bright_ladder">Bright Ladder</string>
+    <string name="song_calm_cadence">Calm Cadence</string>
+    <string name="song_two_hand_echo">Two Hand Echo</string>
+    <string name="song_paper_boats">Paper Boats</string>
+    <string name="song_lantern_walk">Lantern Walk</string>
+    <string name="song_meadow_bells">Meadow Bells</string>
+    <string name="song_rain_on_glass">Rain on Glass</string>
+    <string name="song_hilltop_postcard">Hilltop Postcard</string>
+    <string name="song_clockwork_finch">Clockwork Finch</string>
+    <string name="song_harbor_lights">Harbor Lights</string>
+    <string name="song_orchard_dance">Orchard Dance</string>
+    <string name="song_windmill_reel">Windmill Reel</string>
+    <string name="song_midnight_carousel">Midnight Carousel</string>
+    <string name="note_b">B</string>
+    <string name="note_asharp">A#</string>
+</resources>

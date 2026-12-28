@@ -75,6 +75,16 @@ class NoteBandView @JvmOverloads constructor(
         textAlign = Paint.Align.LEFT
     }
 
+    var studyRests: List<Int> = emptyList()
+    private var studyStep: Int? = null
+    private val symbol = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(30, 45, 70) }
+
+    fun showStudyStep(index: Int) {
+        studyStep = index
+        scrollBeat = index.toFloat()
+        invalidate()
+    }
+
     private var scrollBeat = 0f
     private var currentNoteName: String? = null
     private var inputMarks = emptyList<InputMark>()
@@ -349,25 +359,55 @@ class NoteBandView @JvmOverloads constructor(
             canvas.drawCircle(x, y, lineSpacing * 0.4f, inputPaint)
         }
 
+        if (studyStep != null) {
+            symbol.textSize = lineSpacing * 1.7f
+            studyRests.forEach { rest ->
+                val x = targetX + (rest - scrollBeat) * beatWidth
+                canvas.drawText("𝄽", x, trebleStaffTop + 3 * lineSpacing, symbol)
+            }
+        }
         songNotes.forEach { note ->
             val x = targetX + (note.startBeat - scrollBeat) * beatWidth
             if (x < paddingLeft - 40 || x > width - paddingRight + 40) return@forEach
 
             val y = noteY(note.name, trebleStaffTop, bassStaffTop, lineSpacing)
-            val isActive = currentNoteName == note.name && kotlin.math.abs(note.startBeat - scrollBeat) < 0.55f
+            val isActive = if (studyStep != null) note.startBeat == scrollBeat
+                else currentNoteName == note.name && abs(note.startBeat - scrollBeat) < 0.55f
             val paint = if (isActive) activeNotePaint else notePaint
 
+            val study = studyStep != null
+            val top = if (staffForNoteName(note.name) == Staff.BASS) bassStaffTop else trebleStaffTop
+            if (study) {
+                if ('#' in note.name) canvas.drawText("♯", x - lineSpacing * 1.85f, y + lineSpacing * 0.5f, symbol)
+                for (line in -8..12) {
+                    if (line in 0..4) continue
+                    val ledger = top + line * lineSpacing
+                    if ((line < 0 && ledger >= y - 0.1f) || (line > 4 && ledger <= y + 0.1f)) {
+                        canvas.drawLine(x - lineSpacing, ledger, x + lineSpacing, ledger, staffPaint)
+                    }
+                }
+            }
             canvas.save()
             canvas.rotate(-18f, x, y)
             val rx = lineSpacing * 0.68f
             val ry = lineSpacing * 0.48f
+            if (study && note.lengthBeats >= 2f) paint.style = Paint.Style.STROKE
             canvas.drawOval(x - rx, y - ry, x + rx, y + ry, paint)
+            paint.style = Paint.Style.FILL
             canvas.restore()
 
-            val stemX = x + rx * 0.85f
-            canvas.drawLine(stemX, y, stemX, y - lineSpacing * 3f, paint)
+            if (!study || note.lengthBeats < 4f) {
+                val direction = if (study && y <= top + 2 * lineSpacing) 1 else -1
+                val stemX = x - direction * rx * 0.85f
+                val tip = y + direction * lineSpacing * 3f
+                canvas.drawLine(stemX, y, stemX, tip, paint)
+                if (study && note.lengthBeats < 1f) {
+                    canvas.drawLine(stemX, tip, stemX + lineSpacing, tip - direction * lineSpacing, paint)
+                }
+                if (study && note.lengthBeats == 1.5f) canvas.drawCircle(x + lineSpacing, y, lineSpacing * 0.16f, paint)
+            }
 
-            if (note.name == "C4") {
+            if (!study && note.name == "C4") {
                 canvas.drawLine(x - lineSpacing, y, x + lineSpacing, y, staffPaint)
             }
         }

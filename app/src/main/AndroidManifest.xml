@@ -4,8 +4,15 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="true"
+        android:localeConfig="@xml/locales_config"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@drawable/ic_liano_launcher"
@@ -13,6 +20,16 @@
         android:roundIcon="@drawable/ic_liano_launcher"
         android:supportsRtl="true"
         android:theme="@style/Theme.Liano">
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data android:name="autoStoreLocales" android:value="true" />
+        </service>
+        <activity
+            android:name=".learn.LearnActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
         <activity
             android:name="com.rokx.liano.MainActivity"
             android:exported="true"

@@ -13,12 +13,15 @@ import androidx.annotation.RequiresApi
 
 @RequiresApi(Build.VERSION_CODES.M)
 class UsbMidiPianoInput(
-    context: Context,
+    private val context: Context,
     private val listener: Listener
 ) {
     interface Listener {
         fun onMidiStatusChanged(status: String)
         fun onMidiNoteOn(noteNumber: Int, noteName: String)
+        fun onConnectionChanged(connected: Boolean) = Unit
+        fun onVelocity(value: Int) = Unit
+        fun onPedal(down: Boolean) = Unit
         fun onMidiNoteOff(noteNumber: Int, noteName: String)
     }
 
@@ -26,6 +29,7 @@ class UsbMidiPianoInput(
     private val mainHandler = Handler(Looper.getMainLooper())
     private var device: MidiDevice? = null
     private var outputPort: MidiOutputPort? = null
+    private var running = false
     private var runningStatus: Int? = null
     private val pendingDataBytes = mutableListOf<Int>()
 
@@ -47,33 +51,46 @@ class UsbMidiPianoInput(
         override fun onDeviceRemoved(info: MidiDeviceInfo) {
             if (device?.info?.id == info.id) {
                 close()
-                listener.onMidiStatusChanged("USB piano disconnected")
-                start()
+                listener.onConnectionChanged(false)
+                listener.onMidiStatusChanged(context.getString(R.string.usb_offline))
+                openFirstUsableDevice()
             }
         }
     }
 
     fun start() {
+        if (midiManager == null) {
+            listener.onMidiStatusChanged(context.getString(R.string.usb_unavailable))
+            return
+        }
+        running = true
         midiManager.registerDeviceCallback(deviceCallback, mainHandler)
         openFirstUsableDevice()
     }
 
     fun stop() {
-        midiManager.unregisterDeviceCallback(deviceCallback)
+        running = false
+        midiManager?.unregisterDeviceCallback(deviceCallback)
         close()
     }
 
     private fun openFirstUsableDevice() {
+        val midiManager = midiManager ?: return
+        if (!running || device != null) return
         val info = midiManager.devices.firstOrNull(::hasOutputPort)
         if (info == null) {
-            listener.onMidiStatusChanged("Connect a USB MIDI piano")
+            listener.onMidiStatusChanged(context.getString(R.string.usb_connect))
             return
         }
 
-        listener.onMidiStatusChanged("Opening ${deviceName(info)}...")
+        listener.onMidiStatusChanged(context.getString(R.string.usb_open, deviceName(info)))
         midiManager.openDevice(info, { openedDevice ->
+            if (!running || device != null) {
+                openedDevice?.close()
+                return@openDevice
+            }
             if (openedDevice == null) {
-                listener.onMidiStatusChanged("Could not open USB piano")
+                listener.onMidiStatusChanged(context.getString(R.string.usb_failed))
                 return@openDevice
             }
 
@@ -83,21 +100,22 @@ class UsbMidiPianoInput(
 
             if (portNumber == null) {
                 openedDevice.close()
-                listener.onMidiStatusChanged("USB piano has no MIDI output port")
+                listener.onMidiStatusChanged(context.getString(R.string.usb_port))
                 return@openDevice
             }
 
             val openedPort = openedDevice.openOutputPort(portNumber)
             if (openedPort == null) {
                 openedDevice.close()
-                listener.onMidiStatusChanged("Could not read from USB piano")
+                listener.onMidiStatusChanged(context.getString(R.string.usb_read))
                 return@openDevice
             }
 
             device = openedDevice
             outputPort = openedPort
             openedPort.connect(receiver)
-            listener.onMidiStatusChanged("USB piano ready: ${deviceName(openedDevice.info)}")
+            listener.onConnectionChanged(true)
+            listener.onMidiStatusChanged(context.getString(R.string.usb_ready, deviceName(openedDevice.info)))
         }, mainHandler)
     }
 
@@ -136,9 +154,11 @@ class UsbMidiPianoInput(
 
         when {
             command == NOTE_ON && velocity > 0 -> {
+                listener.onVelocity(velocity)
                 listener.onMidiNoteOn(noteNumber, MidiNoteExtractor.noteName(noteNumber))
             }
 
+            command == 0xB0 && noteNumber == 64 -> listener.onPedal(velocity >= 64)
             command == NOTE_OFF || command == NOTE_ON -> {
                 listener.onMidiNoteOff(noteNumber, MidiNoteExtractor.noteName(noteNumber))
             }
@@ -151,7 +171,7 @@ class UsbMidiPianoInput(
     private fun deviceName(info: MidiDeviceInfo): String {
         val name = info.properties.getString(MidiDeviceInfo.PROPERTY_NAME)
         val manufacturer = info.properties.getString(MidiDeviceInfo.PROPERTY_MANUFACTURER)
-        return listOfNotNull(manufacturer, name).joinToString(" ").ifBlank { "MIDI device ${info.id}" }
+        return listOfNotNull(manufacturer, name).joinToString(" ").ifBlank { context.getString(R.string.midi_device, info.id) }
     }
 
     private companion object {

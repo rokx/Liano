@@ -1,0 +1,204 @@
+[
+  {
+    "id": "find-c",
+    "stage": 1,
+    "skill": "KEYS",
+    "bpm": 60,
+    "guide": "C4",
+    "challenge": "C4"
+  },
+  {
+    "id": "nearby",
+    "stage": 1,
+    "skill": "KEYS",
+    "bpm": 60,
+    "guide": "C4 D4 E4",
+    "challenge": "E4 D4 C4 D4"
+  },
+  {
+    "id": "steps",
+    "stage": 1,
+    "skill": "KEYS",
+    "bpm": 70,
+    "guide": "C4 D4 E4 D4 C4",
+    "challenge": "D4 E4 D4 C4 D4"
+  },
+  {
+    "id": "repeat",
+    "stage": 1,
+    "skill": "KEYS",
+    "bpm": 60,
+    "guide": "C4 C4 D4 D4",
+    "challenge": "E4 E4 D4 C4 C4"
+  },
+  {
+    "id": "copy",
+    "stage": 2,
+    "skill": "EAR",
+    "bpm": 66,
+    "guide": "C4 D4 C4",
+    "challenge": "C4 D4 E4 D4"
+  },
+  {
+    "id": "pulse",
+    "stage": 3,
+    "skill": "PULSE",
+    "bpm": 60,
+    "guide": "C4 C4 C4 C4",
+    "challenge": "C4 C4 C4 C4"
+  },
+  {
+    "id": "hold",
+    "stage": 3,
+    "skill": "HOLD",
+    "bpm": 60,
+    "guide": "C4:2",
+    "challenge": "E4:2 D4:2"
+  },
+  {
+    "id": "boats",
+    "stage": 3,
+    "skill": "KEYS",
+    "bpm": 60,
+    "guide": "C4 D4 E4:2",
+    "song": "07_paper_boats",
+    "until": 8
+  },
+  {
+    "id": "skips",
+    "stage": 3,
+    "skill": "KEYS",
+    "bpm": 72,
+    "guide": "C4 E4 G4 E4",
+    "song": "03_steps_and_skips",
+    "until": 8
+  },
+  {
+    "id": "rest",
+    "stage": 3,
+    "skill": "PULSE",
+    "bpm": 68,
+    "guide": "C4 C4 - C4",
+    "challenge": "C4 - C4 C4 C4 C4 - C4"
+  },
+  {
+    "id": "treble",
+    "stage": 4,
+    "skill": "READING",
+    "bpm": 70,
+    "guide": "C4 E4 D4 F4 G4",
+    "challenge": "E4 F4 D4 C4 E4 G4"
+  },
+  {
+    "id": "bass",
+    "stage": 4,
+    "skill": "READING",
+    "bpm": 64,
+    "guide": "c3 d3 e3 f3 g3",
+    "song": "08_lantern_walk",
+    "until": 8
+  },
+  {
+    "id": "cross",
+    "stage": 4,
+    "skill": "READING",
+    "bpm": 76,
+    "guide": "c3 e3 g3 C4 E4 G4",
+    "song": "11_hilltop_postcard",
+    "until": 8
+  },
+  {
+    "id": "pairs",
+    "stage": 5,
+    "skill": "HANDS",
+    "bpm": 60,
+    "guide": "c3+C4 g3+E4",
+    "song": "06_two_hand_echo",
+    "until": 6
+  },
+  {
+    "id": "anchor",
+    "stage": 5,
+    "skill": "HANDS",
+    "bpm": 68,
+    "guide": "c3+E4 G4 E4 g3+D4",
+    "song": "13_harbor_lights",
+    "until": 8
+  },
+  {
+    "id": "thirds",
+    "stage": 6,
+    "skill": "CHORDS",
+    "bpm": 66,
+    "guide": "C4+E4 D4+F4 E4+G4",
+    "song": "14_orchard_dance",
+    "until": 8
+  },
+  {
+    "id": "triads",
+    "stage": 6,
+    "skill": "CHORDS",
+    "bpm": 64,
+    "guide": "C4 E4 G4 C4+E4+G4",
+    "challenge": "D4 F4 A4 D4+F4+A4 C4+E4+G4"
+  },
+  {
+    "id": "inversions",
+    "stage": 6,
+    "skill": "CHORDS",
+    "bpm": 64,
+    "guide": "C4+E4+G4 E4+G4+C5",
+    "challenge": "E4+G4+C5 G4+C5+E5 C4+E4+G4"
+  },
+  {
+    "id": "subdivide",
+    "stage": 7,
+    "skill": "PULSE",
+    "bpm": 72,
+    "guide": "C4 C4:0.5 C4:0.5 C4 C4",
+    "challenge": "C4:1.5 C4:0.5 C4 C4 C4:0.5 C4:0.5 C4 C4:2"
+  },
+  {
+    "id": "flight",
+    "stage": 7,
+    "skill": "FLOW",
+    "bpm": 72,
+    "guide": "C4 E4:0.5 G4:0.5 C5 G4",
+    "song": "12_clockwork_finch",
+    "until": 8
+  },
+  {
+    "id": "reel",
+    "stage": 7,
+    "skill": "FLOW",
+    "bpm": 70,
+    "guide": "d3+D4 F4:0.5 A4:0.5 a3+D4 F4",
+    "song": "15_windmill_reel",
+    "until": 8
+  },
+  {
+    "id": "g-major",
+    "stage": 8,
+    "skill": "READING",
+    "bpm": 76,
+    "guide": "G4 A4 B4 C5 D5 E5 F#5 G5",
+    "challenge": "G5 F#5 E5 D5 C5 B4 A4 G4"
+  },
+  {
+    "id": "transpose",
+    "stage": 8,
+    "skill": "EAR",
+    "bpm": 76,
+    "guide": "C4 E4 G4 E4 D4 C4",
+    "challenge": "D4 F#4 A4 F#4 E4 D4"
+  },
+  {
+    "id": "perform",
+    "stage": 8,
+    "skill": "STUDY",
+    "bpm": 78,
+    "guide": "c3+C4+E4 G4:0.5 C5:0.5 g3+E4 G4",
+    "song": "16_midnight_carousel",
+    "until": 8
+  }
+]

@@ -1,26 +1,25 @@
 package com.rokx.liano
 
 import android.Manifest
-import android.content.pm.PackageManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.database.Cursor
-import android.net.Uri
 import android.media.AudioManager
 import android.media.ToneGenerator
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.text.style.RelativeSizeSpan
-import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
-import android.widget.LinearLayout
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.ScrollView
@@ -29,10 +28,12 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.os.LocaleListCompat
 import androidx.core.text.buildSpannedString
 import androidx.core.text.inSpans
 import androidx.core.view.ViewCompat
@@ -40,18 +41,19 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import be.tarsos.dsp.AudioDispatcher
+import be.tarsos.dsp.io.android.AudioDispatcherFactory
+import be.tarsos.dsp.pitch.PitchProcessor
+import com.rokx.liano.learn.LearnActivity
+import kotlin.math.log2
+import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import be.tarsos.dsp.AudioDispatcher
-import be.tarsos.dsp.io.android.AudioDispatcherFactory
-import be.tarsos.dsp.pitch.PitchProcessor
 import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.math.log2
-import kotlin.math.max
-import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity() {
 
@@ -82,10 +84,10 @@ class MainActivity : AppCompatActivity() {
         val difficulty = songDifficulty(visualNotes, metronomeSettings.beatsPerMinute)
     }
 
-    private enum class HandSelection(val label: String) {
-        BOTH("Both hands"),
-        LEFT("Left hand"),
-        RIGHT("Right hand")
+    private enum class HandSelection(val label: Int) {
+        BOTH(R.string.both),
+        LEFT(R.string.left_hand),
+        RIGHT(R.string.right_hand)
     }
 
     private val RECORD_AUDIO_PERMISSION = Manifest.permission.RECORD_AUDIO
@@ -307,7 +309,7 @@ class MainActivity : AppCompatActivity() {
         }
         noteBand.onPlaybackFinished = {
             stopSheetMetronomeSound()
-            pausePlaybackButton.text = "Finished"
+            pausePlaybackButton.text = getString(R.string.finished)
             pausePlaybackButton.isEnabled = false
             markCurrentSongPlayed()
         }
@@ -325,6 +327,9 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
+        findViewById<Button>(R.id.languageButton).setOnClickListener { chooseLanguage() }
+        findViewById<Button>(R.id.learnButton).setOnClickListener { openLearn(null) }
+        findViewById<Button>(R.id.studyButton).setOnClickListener { openLearn(currentSong) }
         loadUserProfiles()
         setupSheetButtons()
         updateActiveUserUi()
@@ -333,7 +338,6 @@ class MainActivity : AppCompatActivity() {
         updateInputModeButtons()
         updateSheetPlaybackModeButton()
         appVersionText.text = currentVersionName()
-        startSelectedInput()
         updateButton = findViewById(R.id.checkUpdatesButton)
         val startupCheck = lifecycleScope.launch {
             delay(UPDATE_CHECK_DELAY_MS)
@@ -343,6 +347,56 @@ class MainActivity : AppCompatActivity() {
             startupCheck.cancel()
             checkForAppUpdate(manual = true)
         }
+    }
+
+    private fun chooseLanguage() {
+        val tags = listOf("", "sl", "en")
+        val labels = arrayOf(getString(R.string.system_language), "Slovenščina", "English")
+        val selected = tags.indexOf(AppCompatDelegate.getApplicationLocales()[0]?.language.orEmpty())
+        AlertDialog.Builder(this).setTitle(R.string.language)
+            .setSingleChoiceItems(labels, selected) { dialog, index ->
+                dialog.dismiss()
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tags[index]))
+            }.show()
+    }
+
+    private val learner = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (playContainer.visibility == View.VISIBLE) startSelectedInputIfAllowed()
+        val asset = result.data?.getStringExtra("song") ?: return@registerForActivityResult
+        val song = assets.open("songs/$asset.json").bufferedReader().use { parseSheetSong(JSONObject(it.readText())) }
+        openSong(song)
+    }
+
+    private fun startSelectedInputIfAllowed() {
+        if (inputMode == InputMode.USB_PIANO ||
+            ContextCompat.checkSelfPermission(this, RECORD_AUDIO_PERMISSION) == PackageManager.PERMISSION_GRANTED
+        ) startSelectedInput()
+    }
+
+    private fun openLearn(song: SheetSong?) {
+        noteBand.pausePlayback()
+        stopSheetMetronomeSound()
+        stopMetronome()
+        hidePracticeHint()
+        dispatcher?.stop()
+        dispatcher = null
+        stopUsbPianoInput()
+        setPressedMidiNotes(emptySet())
+        if (song != null) {
+            pausePlaybackButton.text = getString(R.string.resume)
+        }
+        val intent = Intent(this, LearnActivity::class.java)
+            .putExtra("player", activeUser().id)
+            .putExtra("nickname", activeUser().name)
+        if (song != null) {
+            val notes = visualNotesForSelection(song)
+            intent.putExtra("piece", song.displayTitle)
+                .putExtra("tempo", currentBpm)
+                .putExtra("keys", notes.map { midiNoteNumberForName(it.name) ?: 60 }.toIntArray())
+                .putExtra("starts", notes.map { it.startBeat }.toFloatArray())
+                .putExtra("lengths", notes.map { it.lengthBeats }.toFloatArray())
+        }
+        learner.launch(intent)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -388,16 +442,19 @@ class MainActivity : AppCompatActivity() {
     private fun Button.updateSongLabel(song: SheetSong) {
         val played = song.title in activeUser().playedSongs
         text = buildSpannedString {
-            append(song.title)
+            append(song.displayTitle)
             append("\n")
             inSpans(RelativeSizeSpan(0.76f)) {
-                append(defaultHandSelection(song).label)
+                append(getString(defaultHandSelection(song).label))
                 append(" · ${playbackBpmFor(song)} BPM")
-                append("\nDifficulty ${song.difficulty}/10")
-                if (played) append(" · Played")
+                append("\n")
+                append(getString(R.string.difficulty, song.difficulty))
+                if (played) append(" · " + getString(R.string.played))
             }
         }
     }
+
+    private val SheetSong.displayTitle: String get() = songTitle(this@MainActivity, title)
 
     private fun loadSongsFromAssets(): List<SheetSong> {
         val songFiles = assets.list("songs")
@@ -466,6 +523,7 @@ class MainActivity : AppCompatActivity() {
         )
 
     private fun openSong(song: SheetSong) {
+        if (dispatcher == null && usbMidiInput == null) startSelectedInput()
         currentSong = song
         handSelection = defaultHandSelection(song)
         isSheetMetronomeSoundEnabled = false
@@ -483,14 +541,14 @@ class MainActivity : AppCompatActivity() {
         val visibleSteps = stepsForVisualNotes(visibleVisualNotes)
 
         exercise = SimpleNoteExercise.fromSteps(visibleSteps)
-        taskText.text = "Play: ${displaySteps(visibleSteps)}"
-        metronomeSpeedText.text = "Metronome: $currentBpm BPM"
+        taskText.text = getString(R.string.play_notes, displaySteps(visibleSteps))
+        metronomeSpeedText.text = getString(R.string.metro_bpm, currentBpm)
         noteBand.setSongNotes(
             visibleVisualNotes,
             restartPlayback = restartPlayback && sheetPlaybackMode == SheetPlaybackMode.FLOW
         )
         updateHandSelectionButton(song)
-        pausePlaybackButton.text = "Pause"
+        pausePlaybackButton.text = getString(R.string.pause)
         pausePlaybackButton.isEnabled = true
         hidePracticeHint()
         if (restartPlayback && sheetPlaybackMode == SheetPlaybackMode.WAIT_FOR_NOTE) {
@@ -509,7 +567,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateHandSelectionButton(song: SheetSong) {
         val availableSelections = availableHandSelections(song)
         handSelectionButton.visibility = if (availableSelections.size > 1) View.VISIBLE else View.GONE
-        handSelectionButton.text = "Play: ${handSelection.label}"
+        handSelectionButton.text = getString(R.string.play_hand, getString(handSelection.label))
     }
 
     private fun defaultHandSelection(song: SheetSong): HandSelection {
@@ -561,31 +619,31 @@ class MainActivity : AppCompatActivity() {
 
     private fun displaySteps(steps: List<Set<String>>): String =
         steps.joinToString(" ") { step ->
-            step.joinToString("+") { noteName -> noteName.replace(NOTE_OCTAVE_SUFFIX_PATTERN, "") }
+            step.joinToString("+") { noteName -> displayPitch(resources, noteName).replace(NOTE_OCTAVE_SUFFIX_PATTERN, "") }
         }
 
     private fun importMidiSong(uri: Uri) {
         val song = runCatching {
             val bytes = contentResolver.openInputStream(uri)?.use { inputStream ->
                 inputStream.readBytes()
-            } ?: error("Unable to read MIDI file.")
+            } ?: error(getString(R.string.midi_read))
 
             createSongFromMidi(
                 title = displayNameForUri(uri),
                 midiSong = MidiNoteExtractor.extractNotes(bytes)
             )
         }.getOrElse { error ->
-            Toast.makeText(this, "Could not import MIDI: ${error.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.midi_error, error.message), Toast.LENGTH_LONG).show()
             return
         }
 
         addSongButton(song, addToTop = true)
-        Toast.makeText(this, "Imported ${song.notes.size} notes", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.imported_count, song.notes.size), Toast.LENGTH_SHORT).show()
         openSong(song)
     }
 
     private fun createSongFromMidi(title: String, midiSong: MidiNoteExtractor.MidiSong): SheetSong {
-        require(midiSong.notes.isNotEmpty()) { "No notes were found in this MIDI file." }
+        require(midiSong.notes.isNotEmpty()) { getString(R.string.no_midi_notes) }
 
         val notesToImport = midiSong.notes.take(MAX_IMPORTED_MIDI_NOTES)
         val firstTick = notesToImport.first().startTick
@@ -601,7 +659,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         return SheetSong(
-            title = "Imported: $title",
+            title = getString(R.string.imported, title),
             notes = notesToImport.map { it.name },
             metronomeSettings = MetronomeSettings(currentBpm),
             visualNotes = visualNotes
@@ -619,10 +677,14 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-        return uri.lastPathSegment ?: "MIDI song"
+        return uri.lastPathSegment ?: getString(R.string.midi_song)
     }
 
     private fun showSheetSelection() {
+        dispatcher?.stop()
+        dispatcher = null
+        stopUsbPianoInput()
+        setPressedMidiNotes(emptySet())
         greatWorkText.animate().cancel()
         greatWorkText.alpha = 0f
         noteBand.pausePlayback()
@@ -663,18 +725,18 @@ class MainActivity : AppCompatActivity() {
         }
 
         if (noteBand.hasPlaybackFinished()) {
-            pausePlaybackButton.text = "Finished"
+            pausePlaybackButton.text = getString(R.string.finished)
             pausePlaybackButton.isEnabled = false
             return
         }
 
         if (noteBand.isPlaybackPaused()) {
             noteBand.resumePlayback()
-            pausePlaybackButton.text = "Pause"
+            pausePlaybackButton.text = getString(R.string.pause)
             startSheetMetronomeSoundIfNeeded()
         } else {
             noteBand.pausePlayback()
-            pausePlaybackButton.text = "Resume"
+            pausePlaybackButton.text = getString(R.string.resume)
             stopSheetMetronomeSound()
         }
     }
@@ -737,9 +799,9 @@ class MainActivity : AppCompatActivity() {
     private fun updateSheetMetronomeSoundButton() {
         if (!::sheetMetronomeSoundButton.isInitialized) return
         sheetMetronomeSoundButton.text = if (isSheetMetronomeSoundEnabled) {
-            "Sound: On"
+            getString(R.string.sound_on)
         } else {
-            "Sound: Off"
+            getString(R.string.sound_off)
         }
     }
 
@@ -797,18 +859,18 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateMetronomeUi() {
         if (::bpmValueText.isInitialized) {
-            bpmValueText.text = "$currentBpm BPM"
+            bpmValueText.text = getString(R.string.bpm_readout, currentBpm)
             decreaseBpmButton.isEnabled = currentBpm > MIN_BEATS_PER_MINUTE
             increaseBpmButton.isEnabled = currentBpm < MAX_BEATS_PER_MINUTE
-            metronomeStartStopButton.text = if (isMetronomePlaying) "Stop" else "Start"
+            metronomeStartStopButton.text = if (isMetronomePlaying) getString(R.string.stop) else getString(R.string.start)
         }
 
         if (::metronomeSpeedText.isInitialized) {
-            metronomeSpeedText.text = "Metronome: $currentBpm BPM"
+            metronomeSpeedText.text = getString(R.string.metro_bpm, currentBpm)
         }
 
         if (::sheetBpmValueText.isInitialized) {
-            sheetBpmValueText.text = "$currentBpm BPM"
+            sheetBpmValueText.text = getString(R.string.bpm_readout, currentBpm)
             sheetDecreaseBpmButton.isEnabled = currentBpm > MIN_BEATS_PER_MINUTE
             sheetIncreaseBpmButton.isEnabled = currentBpm < MAX_BEATS_PER_MINUTE
         }
@@ -828,8 +890,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateSheetPlaybackModeButton() {
         noteGateModeButton.text = when (sheetPlaybackMode) {
-            SheetPlaybackMode.FLOW -> "Mode: Flow"
-            SheetPlaybackMode.WAIT_FOR_NOTE -> "Mode: Wait"
+            SheetPlaybackMode.FLOW -> getString(R.string.flow)
+            SheetPlaybackMode.WAIT_FOR_NOTE -> getString(R.string.wait_mode)
         }
     }
 
@@ -841,7 +903,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         hidePracticeHint()
-        pausePlaybackButton.text = "Waiting"
+        pausePlaybackButton.text = getString(R.string.waiting)
         pausePlaybackButton.isEnabled = true
         noteBand.scrollToNote(exercise.currentIndex()) {
             schedulePracticeHint()
@@ -851,7 +913,7 @@ class MainActivity : AppCompatActivity() {
     private fun finishWaitForNotePlayback() {
         hidePracticeHint()
         noteBand.scrollToNote(Int.MAX_VALUE) {
-            pausePlaybackButton.text = "Finished"
+            pausePlaybackButton.text = getString(R.string.finished)
             pausePlaybackButton.isEnabled = false
             markCurrentSongPlayed()
         }
@@ -878,7 +940,7 @@ class MainActivity : AppCompatActivity() {
         val user = activeUser()
         val played = bundledTitles.count { it in user.playedSongs }
         val progress = if (availableSongCount == 0) 0 else played * 100 / availableSongCount
-        activeUserText.text = "${user.name}: $played/$availableSongCount songs · ${user.speedPercent}% speed"
+        activeUserText.text = getString(R.string.player_progress, user.name, played, availableSongCount, user.speedPercent)
         activeUserProgress.progress = progress
         for (index in 0 until sheetButtonContainer.childCount) {
             val button = sheetButtonContainer.getChildAt(index) as Button
@@ -910,13 +972,13 @@ class MainActivity : AppCompatActivity() {
                 rows.addView(header)
                 val played = bundledTitles.count { it in user.playedSongs }
                 rows.addView(TextView(this).apply {
-                    text = "Knowledge: $played of $availableSongCount songs played"
+                    text = getString(R.string.knowledge, played, availableSongCount)
                 })
                 rows.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
                     max = availableSongCount.coerceAtLeast(1)
                     progress = played
                 }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 24))
-                val speedLabel = TextView(this).apply { text = "Playback speed: ${user.speedPercent}%" }
+                val speedLabel = TextView(this).apply { text = getString(R.string.play_speed, user.speedPercent) }
                 rows.addView(speedLabel)
                 rows.addView(SeekBar(this).apply {
                     max = MAX_USER_SPEED_PERCENT - MIN_USER_SPEED_PERCENT
@@ -925,7 +987,7 @@ class MainActivity : AppCompatActivity() {
                         override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                             if (!fromUser) return
                             user.speedPercent = MIN_USER_SPEED_PERCENT + progress
-                            speedLabel.text = "Playback speed: ${user.speedPercent}%"
+                            speedLabel.text = getString(R.string.play_speed, user.speedPercent)
                             saveUserProfiles()
                             updateActiveUserUi()
                         }
@@ -937,19 +999,19 @@ class MainActivity : AppCompatActivity() {
         }
         rebuildRows()
 
-        val nameInput = EditText(this).apply { hint = "New user name" }
+        val nameInput = EditText(this).apply { hint = getString(R.string.new_player) }
         content.addView(nameInput)
         val dialog = AlertDialog.Builder(this)
-            .setTitle("User settings")
+            .setTitle(getString(R.string.player_settings))
             .setView(ScrollView(this).apply { addView(content) })
-            .setNegativeButton("Close", null)
-            .setPositiveButton("Add user", null)
+            .setNegativeButton(getString(R.string.close), null)
+            .setPositiveButton(getString(R.string.add_player), null)
             .create()
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val name = nameInput.text.toString().trim()
                 if (name.isBlank()) {
-                    nameInput.error = "Enter a name"
+                    nameInput.error = getString(R.string.enter_name)
                 } else {
                     val user = UserProfile(System.currentTimeMillis().toString(), name)
                     userProfiles += user
@@ -981,7 +1043,7 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         }
-        if (userProfiles.isEmpty()) userProfiles += UserProfile("default", "Player")
+        if (userProfiles.isEmpty()) userProfiles += UserProfile("default", getString(R.string.player))
         activeUserId = preferences.getString(ACTIVE_USER_KEY, userProfiles.first().id)
             ?.takeIf { id -> userProfiles.any { it.id == id } }
             ?: userProfiles.first().id
@@ -1071,8 +1133,8 @@ class MainActivity : AppCompatActivity() {
         if (ContextCompat.checkSelfPermission(this, RECORD_AUDIO_PERMISSION)
             != PackageManager.PERMISSION_GRANTED
         ) {
-            pitchText.text = "Microphone permission needed"
-            pianoTestStatusText.text = "Microphone permission needed"
+            pitchText.text = getString(R.string.mic_permission)
+            pianoTestStatusText.text = getString(R.string.mic_permission)
             ActivityCompat.requestPermissions(
                 this,
                 arrayOf(RECORD_AUDIO_PERMISSION),
@@ -1098,15 +1160,16 @@ class MainActivity : AppCompatActivity() {
                 startPitchDetection()
             }
         } else if (requestCode == REQUEST_MIC) {
-            pitchText.text = "Microphone permission denied"
-            pianoTestStatusText.text = "Microphone permission denied"
+            pitchText.text = getString(R.string.mic_denied)
+            pianoTestStatusText.text = getString(R.string.mic_denied)
         }
     }
 
     private fun startPitchDetection() {
         stopUsbPianoInput()
         dispatcher?.stop()
-        dispatcher = AudioDispatcherFactory.fromDefaultMicrophone(22050, 1024, 0)
+        val audio = AudioDispatcherFactory.fromDefaultMicrophone(22050, 1024, 0)
+        dispatcher = audio
 
         val pitchDetector = PitchProcessor(
             PitchProcessor.PitchEstimationAlgorithm.YIN,
@@ -1119,28 +1182,28 @@ class MainActivity : AppCompatActivity() {
                 pitchDetectionResult.probability >= MIN_PITCH_PROBABILITY
 
             runOnUiThread {
+                if (dispatcher !== audio) return@runOnUiThread
                 if (pitchInHz > 0 && isVoiceLevel && isConfidentPitch) {
-                    Log.d("Pitch", "Detected pitch: $pitchInHz Hz")
 
                     val noteName = frequencyToNoteName(pitchInHz)
                     val noteNumber = midiNoteNumberForName(noteName)
-                    pitchText.text = "Microphone: $noteName (${pitchInHz.toInt()} Hz)"
-                    pianoTestStatusText.text = "Microphone: $noteName (${pitchInHz.toInt()} Hz)"
+                    pitchText.text = getString(R.string.mic_pitch, displayPitch(resources, noteName), pitchInHz.toInt())
+                    pianoTestStatusText.text = getString(R.string.mic_pitch, displayPitch(resources, noteName), pitchInHz.toInt())
                     setPressedMidiNotes(noteNumber?.let(::setOf).orEmpty())
                     handleDetectedNote(noteName)
                 } else {
-                    pitchText.text = "Waiting for microphone..."
-                    pianoTestStatusText.text = "Waiting for microphone..."
+                    pitchText.text = getString(R.string.mic_wait)
+                    pianoTestStatusText.text = getString(R.string.mic_wait)
                     noteBand.clearDetectedNote()
                     setPressedMidiNotes(emptySet())
                 }
             }
         }
 
-        dispatcher?.addAudioProcessor(pitchDetector)
+        audio.addAudioProcessor(pitchDetector)
 
         Thread {
-            dispatcher?.run()
+            audio.run()
         }.start()
     }
 
@@ -1164,8 +1227,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateInputModeButtons() {
         val text = when (inputMode) {
-            InputMode.MICROPHONE -> "Input: Microphone"
-            InputMode.USB_PIANO -> "Input: USB piano"
+            InputMode.MICROPHONE -> getString(R.string.input_mic)
+            InputMode.USB_PIANO -> getString(R.string.usb_input)
         }
         inputModeButton.text = text
         playInputModeButton.text = text
@@ -1183,8 +1246,8 @@ class MainActivity : AppCompatActivity() {
         dispatcher?.stop()
         dispatcher = null
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
-            pitchText.text = "USB piano needs Android 6.0 or newer"
-            pianoTestStatusText.text = "USB piano needs Android 6.0 or newer"
+            pitchText.text = getString(R.string.usb_version)
+            pianoTestStatusText.text = getString(R.string.usb_version)
             return
         }
 
@@ -1201,8 +1264,8 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     pressedMidiNotes += noteNumber
                     updatePressedNotes()
-                    pitchText.text = "USB piano: $noteName"
-                    pianoTestStatusText.text = "USB piano: $noteName"
+                    pitchText.text = getString(R.string.usb_pitch, displayPitch(resources, noteName))
+                    pianoTestStatusText.text = getString(R.string.usb_pitch, displayPitch(resources, noteName))
                     handleDetectedNote(noteName)
                 }
             }
@@ -1220,14 +1283,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun stopUsbPianoInput() {
-        usbMidiInput?.stop()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) usbMidiInput?.stop()
         usbMidiInput = null
     }
 
     private fun toggleTestKeyboard() {
         val show = testKeyboardView.visibility != View.VISIBLE
         testKeyboardView.visibility = if (show) View.VISIBLE else View.GONE
-        testKeyboardToggleButton.text = if (show) "Hide test keys" else "Show test keys"
+        testKeyboardToggleButton.text = if (show) getString(R.string.hide_keys) else getString(R.string.show_test)
         setKeyboardFocusedLayout(show)
         if (hintTargetNote != null) {
             val showingHint = practiceHintKeyboardView.isShown || testKeyboardView.hasSuggestion()
@@ -1258,7 +1321,7 @@ class MainActivity : AppCompatActivity() {
         testPianoSound.noteOn(noteNumber)
         pressedMidiNotes += noteNumber
         updatePressedNotes()
-        pitchText.text = "Test piano: $noteName"
+        pitchText.text = getString(R.string.test_pitch, displayPitch(resources, noteName))
         handleDetectedNote(noteName)
     }
 
@@ -1302,9 +1365,9 @@ class MainActivity : AppCompatActivity() {
         testKeyboardView.setPressedNotes(pressedMidiNotes)
         val pressedText = pressedMidiNotes
             .sorted()
-            .joinToString(" ") { MidiNoteExtractor.noteName(it) }
-            .ifBlank { "none" }
-        pressedNotesText.text = "Pressed: $pressedText"
+            .joinToString(" ") { displayPitch(resources, MidiNoteExtractor.noteName(it)) }
+            .ifBlank { getString(R.string.none) }
+        pressedNotesText.text = getString(R.string.pressed, pressedText)
     }
 
     private fun schedulePracticeHint() {

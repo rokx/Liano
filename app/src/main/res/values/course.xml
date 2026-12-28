@@ -1,0 +1,147 @@
+<resources>
+    <string-array name="lesson_find_c">
+        <item>Find middle C</item>
+        <item>Look for two black keys near the middle. Touch the white key just to their left.</item>
+        <item>Locate the group of two black keys closest to the middle. Rest your right thumb on the white key immediately to their left. This is middle C, or C4.</item>
+        <item>Find the pair, then move one white key left of the first black key.</item>
+    </string-array>
+    <string-array name="lesson_nearby">
+        <item>Meet D and E</item>
+        <item>D sits between the two black keys. E peeks out on the right. Try all three neighbors!</item>
+        <item>Use your right thumb on C, index on D and middle finger on E. Keep your wrist relaxed and move one finger at a time.</item>
+        <item>D is inside the pair. E is just outside its right edge.</item>
+    </string-array>
+    <string-array name="lesson_steps">
+        <item>Move up and down</item>
+        <item>Climb one white key at a time, then come back down. Can you turn around at E?</item>
+        <item>Higher notes are to the right. Follow the contour with fingers 1, 2 and 3. Keep your hand in place as you change direction.</item>
+        <item>Watch where the line turns. Up means right, down means left.</item>
+    </string-array>
+    <string-array name="lesson_repeat">
+        <item>Repeat a key</item>
+        <item>Bounce your finger gently. Lift it before you play the same key again.</item>
+        <item>Let the key return fully between two attacks. On microphone, leave a short silence so each attack is distinct.</item>
+        <item>Lift off, wait for the highlight to clear, then play again.</item>
+    </string-array>
+    <string-array name="lesson_copy">
+        <item>Copy a melody</item>
+        <item>Listen like an echo. Does the tune go up or down? Play it back from C.</item>
+        <item>Listen once before playing. Remember the direction of each step instead of naming every note. The challenge starts on C4.</item>
+        <item>Listen again and trace the tune in the air with a finger.</item>
+    </string-array>
+    <string-array name="lesson_pulse">
+        <item>Tap four beats</item>
+        <item>Count four clicks. Now tap the big pad four times, like steady footsteps.</item>
+        <item>Listen through the four-beat count-in. Start on the next beat and tap once per click. Keep counting even after a miss.</item>
+        <item>Say one, two, three, four with the clicks before you start.</item>
+    </string-array>
+    <string-array name="lesson_hold">
+        <item>Hold for two beats</item>
+        <item>Press down on one, stay down on two, lift on the next one.</item>
+        <item>Hold the key through two whole beats. At 60 BPM that is two seconds. Watch the release cue and lift without striking the note again.</item>
+        <item>Count one, two, lift. Use the touch keyboard to feel the length.</item>
+    </string-array>
+    <string-array name="lesson_boats">
+        <item>Play Paper Boats</item>
+        <item>Send your little boat up to E and bring it home to C. Lift before the second E!</item>
+        <item>Play the opening two bars with fingers 1, 2, 3. Let E and the final C last two beats. This check listens for the order of your notes.</item>
+        <item>Break the melody into two trips. The second begins on the same E.</item>
+    </string-array>
+    <string-array name="lesson_skips">
+        <item>Steps and skips</item>
+        <item>Walk to the next white key for a step. Hop over one for a skip.</item>
+        <item>Place fingers 1 to 5 on C through G. Listen for the wider jump from E to G. Return by step.</item>
+        <item>Leave F under your fourth finger when skipping E to G.</item>
+    </string-array>
+    <string-array name="lesson_rest">
+        <item>Keep the silent beat</item>
+        <item>One beat goes quiet. Keep counting in your head, then hop back in.</item>
+        <item>A rest lasts as long as a sounded beat. Count the silent beat and re-enter without changing the pulse.</item>
+        <item>Keep a gentle foot pulse while your tapping hand waits.</item>
+    </string-array>
+    <string-array name="lesson_treble">
+        <item>Read the treble staff</item>
+        <item>Find C on its little line below the staff. D lives just above it and E sits on the bottom line.</item>
+        <item>Read from middle C on its ledger line. Alternate spaces and lines as the notes rise. Look at the distance to the next note before moving.</item>
+        <item>The lowest line is E4. F4 is the space above it.</item>
+    </string-array>
+    <string-array name="lesson_bass">
+        <item>Read the bass staff</item>
+        <item>Let your left hand lead. Play C with your little finger and G with your thumb.</item>
+        <item>Place left finger 5 on C3 and thumb on G3. C is in the second space of the bass staff and G is in the top space.</item>
+        <item>Find C3 one octave below middle C. Move to E3, then G3.</item>
+    </string-array>
+    <string-array name="lesson_cross">
+        <item>Pass the melody</item>
+        <item>Pass the sound from the low hand to the high hand like a ball.</item>
+        <item>Read the lower staff with your left hand. Let it release as the right hand answers on the upper staff.</item>
+        <item>Read one staff at a time, then join the phrases.</item>
+    </string-array>
+    <string-array name="lesson_pairs">
+        <item>Land together</item>
+        <item>Make a pair of notes land at the very same time. Try each hand alone first.</item>
+        <item>Prepare both keys before striking. Balance the hands and release together. A paired attack needs both keys sounding at once.</item>
+        <item>Count down from three and press with both hands on one.</item>
+    </string-array>
+    <string-array name="lesson_anchor">
+        <item>Bass and melody</item>
+        <item>Your left hand drops an anchor while the right hand sails ahead.</item>
+        <item>Practice the bass alone, then the melody. Notice which right-hand notes coincide with the bass. The check focuses on attacks.</item>
+        <item>Play the bass at the start of each group. Let the right hand continue.</item>
+    </string-array>
+    <string-array name="lesson_thirds">
+        <item>Hear two notes together</item>
+        <item>Skip a white key and play both neighbors together. Hear how they blend.</item>
+        <item>Build thirds with fingers 1 and 3, then 2 and 4. Move both fingers by the same number of white keys.</item>
+        <item>Leave the middle white key silent.</item>
+    </string-array>
+    <string-array name="lesson_triads">
+        <item>Build a triad</item>
+        <item>Stack two skips. First walk through the notes, then play the whole stack.</item>
+        <item>Play the root, third and fifth separately, then together. Hear how the broken and blocked patterns share the same harmony.</item>
+        <item>Use 1, 3 and 5 for the white-key triads.</item>
+    </string-array>
+    <string-array name="lesson_inversions">
+        <item>Turn a chord around</item>
+        <item>Move the bottom note to the top. The chord still belongs to the same family.</item>
+        <item>Invert a C major triad by lifting its lowest note one octave. Listen for the stable harmony and changing bass. Use a light hand shift.</item>
+        <item>Keep the two shared pitches and move only the lowest note up an octave.</item>
+    </string-array>
+    <string-array name="lesson_subdivide">
+        <item>Split the beat</item>
+        <item>Count one-and, two-and. Your taps sometimes land between clicks.</item>
+        <item>Keep the beat steady and divide it into equal halves. A dotted quarter occupies one and a half beats.</item>
+        <item>Count each half beat aloud, including the ones without taps.</item>
+    </string-array>
+    <string-array name="lesson_flight">
+        <item>Keep moving</item>
+        <item>Follow the quick pair of notes. If you miss one, jump back in on the next beat.</item>
+        <item>Start after the four-beat count-in. Keep the pulse through the eighth notes. Recover at the next beat instead of going back.</item>
+        <item>Loop the quick pair slowly. Count one, two-and, three, four.</item>
+    </string-array>
+    <string-array name="lesson_reel">
+        <item>Hands in motion</item>
+        <item>Keep the low notes steady while the top hand dances.</item>
+        <item>Learn the bass and melody individually. Then coordinate their attacks at a comfortable pulse before increasing speed.</item>
+        <item>Isolate the first four beats with each hand.</item>
+    </string-array>
+    <string-array name="lesson_g_major">
+        <item>Read in G major</item>
+        <item>Use the black key just to the right of F. It pulls the tune up to G.</item>
+        <item>G major uses F sharp. Start on G4. Use fingers 1 2 3, pass your thumb under to C5, then 2 3 4 5. Keep the crossing smooth.</item>
+        <item>F sharp is the first of the three black keys.</item>
+    </string-array>
+    <string-array name="lesson_transpose">
+        <item>Move a melody</item>
+        <item>Listen to the shape. Start on D now, and keep the same steps.</item>
+        <item>Learn the figure starting on C, then move it up two semitones to D. Listen for the major third. Play the new version from memory.</item>
+        <item>The third note needs F sharp to preserve the same distance.</item>
+    </string-array>
+    <string-array name="lesson_perform">
+        <item>Shape a performance</item>
+        <item>Make the top tune sing. Let the lower notes be a quiet background.</item>
+        <item>Plan the phrase peak. Voice the melody above the accompaniment. If using a pedal, clear it at harmony changes. Review your balance after playing.</item>
+        <item>Practice the high line first, then add a much softer bass.</item>
+        <item>Could you hear the melody above the bass? Did the pedal clear between harmonies? Choose a change for your next performance.</item>
+    </string-array>
+</resources>

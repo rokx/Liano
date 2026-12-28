@@ -1,0 +1,20 @@
+<resources>
+    <string name="song_c_major_climb">Vzpon v C-duru</string>
+    <string name="song_gentle_harmony">Nežna harmonija</string>
+    <string name="song_steps_and_skips">Koraki in skoki</string>
+    <string name="song_bright_ladder">Svetla lestev</string>
+    <string name="song_calm_cadence">Mirna kadenca</string>
+    <string name="song_two_hand_echo">Odmev dveh rok</string>
+    <string name="song_paper_boats">Papirnate ladjice</string>
+    <string name="song_lantern_walk">Sprehod s svetilko</string>
+    <string name="song_meadow_bells">Travniški zvončki</string>
+    <string name="song_rain_on_glass">Dež na steklu</string>
+    <string name="song_hilltop_postcard">Razglednica s hriba</string>
+    <string name="song_clockwork_finch">Ščinkavec na navijanje</string>
+    <string name="song_harbor_lights">Luči v pristanišču</string>
+    <string name="song_orchard_dance">Ples v sadovnjaku</string>
+    <string name="song_windmill_reel">Ples pri mlinu</string>
+    <string name="song_midnight_carousel">Polnočni vrtiljak</string>
+    <string name="note_b">H</string>
+    <string name="note_asharp">A♯</string>
+</resources>

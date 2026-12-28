@@ -1,0 +1,29 @@
+<resources>
+    <string name="keys">Klaviatura</string>
+    <string name="ear">Igranje po posluhu</string>
+    <string name="pulse">Ritem</string>
+    <string name="duration">Trajanje</string>
+    <string name="reading">Branje not</string>
+    <string name="hands">Usklajevanje rok</string>
+    <string name="harmony">Harmonija</string>
+    <string name="fluency">Tekoče igranje</string>
+    <string name="study">Samostojna vadba</string>
+    <string name="touch">Zaslon</string>
+    <string name="mic">Mikrofon</string>
+    <string name="usb_midi">USB MIDI</string>
+    <string name="together">Skupaj</string>
+    <string name="left">Leva</string>
+    <string name="right">Desna</string>
+    <string name="stage_keys">Poišči tipke</string>
+    <string name="stage_melody">Zaigraj melodijo</string>
+    <string name="stage_beat">Začuti utrip</string>
+    <string name="stage_read">Beri obe črtovji</string>
+    <string name="stage_hands">Uskladi roki</string>
+    <string name="stage_chords">Sestavi akorde</string>
+    <string name="stage_flow">Igraj tekoče</string>
+    <string name="stage_study">Vadi samostojno</string>
+    <string name="retained">Utrjeno</string>
+    <string name="independent">Samostojno</string>
+    <string name="practiced">V vaji</string>
+    <string name="unseen">Novo</string>
+</resources>

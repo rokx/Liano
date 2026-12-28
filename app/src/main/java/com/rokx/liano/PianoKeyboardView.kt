@@ -55,6 +55,8 @@ class PianoKeyboardView @JvmOverloads constructor(
     private var firstNote = DEFAULT_FIRST_NOTE
     private var lastNote = DEFAULT_LAST_NOTE
 
+    var labelAllWhiteKeys: Boolean = false
+
     var onNotePressed: ((Int) -> Unit)? = null
     var onNoteReleased: ((Int) -> Unit)? = null
 
@@ -125,8 +127,9 @@ class PianoKeyboardView @JvmOverloads constructor(
             canvas.drawRect(rect, paint)
             canvas.drawRect(rect, strokePaint)
 
-            if (noteNumber % NOTES_PER_OCTAVE == 0) {
-                canvas.drawText(MidiNoteExtractor.noteName(noteNumber), rect.centerX(), bottom - whiteKeyHeight * 0.09f, labelPaint)
+            if (labelAllWhiteKeys || noteNumber % NOTES_PER_OCTAVE == 0) {
+                val label = displayPitch(resources, MidiNoteExtractor.noteName(noteNumber))
+                canvas.drawText(label, rect.centerX(), bottom - whiteKeyHeight * 0.09f, labelPaint)
             }
         }
 

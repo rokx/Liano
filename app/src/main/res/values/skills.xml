@@ -1,0 +1,29 @@
+<resources>
+    <string name="keys">Keyboard</string>
+    <string name="ear">Playing by ear</string>
+    <string name="pulse">Rhythm</string>
+    <string name="duration">Duration</string>
+    <string name="reading">Reading</string>
+    <string name="hands">Coordination</string>
+    <string name="harmony">Harmony</string>
+    <string name="fluency">Fluency</string>
+    <string name="study">Independent study</string>
+    <string name="touch">Touch</string>
+    <string name="mic">Microphone</string>
+    <string name="usb_midi">USB MIDI</string>
+    <string name="together">Together</string>
+    <string name="left">Left</string>
+    <string name="right">Right</string>
+    <string name="stage_keys">Find the keys</string>
+    <string name="stage_melody">Play a melody</string>
+    <string name="stage_beat">Feel the beat</string>
+    <string name="stage_read">Read both staves</string>
+    <string name="stage_hands">Coordinate hands</string>
+    <string name="stage_chords">Build harmony</string>
+    <string name="stage_flow">Build fluency</string>
+    <string name="stage_study">Learn independently</string>
+    <string name="retained">Retained</string>
+    <string name="independent">Independent</string>
+    <string name="practiced">Practiced</string>
+    <string name="unseen">New</string>
+</resources>

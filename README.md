@@ -4,6 +4,28 @@ Liano is an Android music practice app that helps beginners connect what they se
 
 The app is designed for landscape use and supports both microphone pitch detection and USB MIDI piano input.
 
+## Za začetek
+
+Na zaslonu s skladbami izberi **Jezik → Slovenščina**, če je aplikacija v angleščini, pa **Language → Slovenščina**. Pri nastavitvi **Jezik naprave** Liano na slovenski napravi samodejno uporabi slovenščino.
+
+1. V razdelku **Igralci** izberi svoj profil. Vsak igralec ima svoj napredek.
+2. Odpri **Učenje** in izberi igrivo ali poglobljeno učenje. Začni od začetka ali preveri svoje znanje.
+3. Izberi **Poslušaj**, nato **Začni vajo**. Na zaslonu lahko vadiš brez mikrofona ali zunanjega klavirja.
+4. Izberi **Poskusi samostojno**. Za zvezdico opravi celoten izziv brez namigov. Pod **Moj napredek** najdeš rezultate in vaje za ponovitev.
+
+## Liano Learn
+
+Choose **Language** to switch between Slovenian and English. From **Songs**, select a player under **Users**, then open **Learn**. Choose Playful or Focused coaching, start at middle C, take a short level check or browse by skill. The 24 lessons cover keyboard geography, ear training, rhythm, notation, coordination, chords, fluency and independent study. Both teaching styles cover the same skills.
+
+- **Listen** plays the exercise. **Read aloud** uses an installed offline voice for the selected language. Visual instructions work without speech.
+- Use touch or USB MIDI for the full course. Microphone input is for single pitches. Use a short silence between repetitions and switch to touch for timing, holds or chords.
+- The four-beat count-in precedes timed challenges. Use **Settings** to adjust timing. Pitch-only exercises wait for each correct note.
+- Full independent challenges earn progress. Guided attempts, demos, isolated hands, excerpts and transpositions are for practice. A due review uses a different phrase. The learning journal is separate from free-play song history.
+- Open a song or import MIDI and select **Practice loop** to hear and repeat a section. Imported hand assignments use middle C as the dividing point. Drills follow note attacks. Fingering, phrasing, balance and pedal use are self-reviewed.
+- Course data and player history are local. The learning module does not save microphone recordings.
+
+See [language and course authoring](docs/localization.md).
+
 ## Features
 
 - Real-time microphone pitch detection for vocal or acoustic note practice
@@ -99,6 +121,8 @@ push a matching `v<versionName>` tag. Release assets use the consistent name
 app/src/main/java/com/rokx/liano/     App source code
 app/src/main/res/                     Android resources and layouts
 app/src/main/assets/songs/            Built-in song exercises
+app/src/main/assets/lessons.json      Language-independent learning path
+app/src/main/res/values-sl/           Slovenian prompts and interface text
 app/src/test/java/                    Unit tests
 app/libs/                             Local libraries
 ```

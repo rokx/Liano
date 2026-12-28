@@ -1,0 +1,147 @@
+<resources>
+    <string-array name="lesson_find_c">
+        <item>Poišči srednji C</item>
+        <item>Na sredini poišči dve črni tipki. Pritisni belo tipko tik levo od njiju.</item>
+        <item>Na sredini klaviature poišči par črnih tipk. Desni palec položi na belo tipko tik levo od para. To je srednji C oziroma C4.</item>
+        <item>Poišči par črnih tipk. Pritisni belo tipko levo od prve črne.</item>
+    </string-array>
+    <string-array name="lesson_nearby">
+        <item>Spoznaj D in E</item>
+        <item>D je med črnima tipkama, E pa takoj desno od njiju. Zaigraj vse tri sosede!</item>
+        <item>Palec desne roke položi na C, kazalec na D in sredinec na E. Zapestje naj bo sproščeno. Igraj z enim prstom naenkrat.</item>
+        <item>D je med črnima tipkama, E pa tik desno od para.</item>
+    </string-array>
+    <string-array name="lesson_steps">
+        <item>Navzgor in navzdol</item>
+        <item>Po belih tipkah se povzpni do E in se vrni. Ti uspe obrniti pri E?</item>
+        <item>Višji toni so na desni. Igraj s palcem, kazalcem in sredincem. Ko zamenjaš smer, naj roka ostane na mestu.</item>
+        <item>Opazuj, kje se melodija obrne. Navzgor pomeni desno, navzdol levo.</item>
+    </string-array>
+    <string-array name="lesson_repeat">
+        <item>Ponovi ton</item>
+        <item>Prst naj nežno poskoči. Preden spet pritisneš isto tipko, ga dvigni.</item>
+        <item>Med tonoma pusti, da se tipka povsem dvigne. Pri uporabi mikrofona naj bo med ponovitvama kratek premor.</item>
+        <item>Dvigni prst in počakaj, da osvetlitev izgine. Nato pritisni še enkrat.</item>
+    </string-array>
+    <string-array name="lesson_copy">
+        <item>Ponovi melodijo</item>
+        <item>Poslušaj in zaigraj kot odmev. Gre melodija gor ali dol? Začni na C.</item>
+        <item>Najprej poslušaj. Zapomni si smer melodije od tona do tona. Izziv se začne na C4.</item>
+        <item>Poslušaj še enkrat in s prstom v zraku sledi melodiji.</item>
+    </string-array>
+    <string-array name="lesson_pulse">
+        <item>Štiri dobe</item>
+        <item>Preštej štiri klike. Nato štirikrat enakomerno tapni po veliki tipki, kot bi hodil po poti.</item>
+        <item>Poslušaj štiri uvodne dobe. Na naslednjo dobo začni tapkati. Na vsak klik tapni enkrat. Če se zmotiš, štej naprej.</item>
+        <item>Pred začetkom ob klikih glasno štej ena, dve, tri, štiri.</item>
+    </string-array>
+    <string-array name="lesson_hold">
+        <item>Drži dve dobi</item>
+        <item>Na ena pritisni, na dve še drži, na naslednjo ena pa spusti.</item>
+        <item>Tipko drži polni dve dobi. Pri 60 udarcih na minuto sta to dve sekundi. Ob znaku jo spusti, brez novega pritiska.</item>
+        <item>Štej ena, dve, spusti. Poskusi s tipkami na zaslonu.</item>
+    </string-array>
+    <string-array name="lesson_boats">
+        <item>Zaigraj Papirnate ladjice</item>
+        <item>Zapluj do E in se vrni domov na C. Pred drugim E dvigni prst!</item>
+        <item>Prva dva takta zaigraj s palcem, kazalcem in sredincem. Prvi E in zadnji C naj trajata po dve dobi. Vaja preverja vrstni red tonov.</item>
+        <item>Razdeli melodijo na dve poti. Druga se začne na istem E.</item>
+    </string-array>
+    <string-array name="lesson_skips">
+        <item>Koraki in skoki</item>
+        <item>Za korak pojdi na sosednjo belo tipko. Za skok eno belo tipko preskoči.</item>
+        <item>Prste desne roke položi od C do G. Poslušaj skok z E na G. Vrni se po sosednjih tipkah.</item>
+        <item>Pri skoku z E na G naj prstanec počiva nad F.</item>
+    </string-array>
+    <string-array name="lesson_rest">
+        <item>Štej tudi med pavzo</item>
+        <item>Eno dobo počivaj. V mislih štej naprej in se pravočasno vrni!</item>
+        <item>Pavza tu traja eno dobo. Med tišino štej naprej in nadaljuj v istem tempu.</item>
+        <item>Z nogo nežno označuj dobe tudi takrat, ko roka miruje.</item>
+    </string-array>
+    <string-array name="lesson_treble">
+        <item>Beri violinski ključ</item>
+        <item>C poišči na pomožni črti pod črtovjem. D je tik nad njim, E pa na spodnji črti.</item>
+        <item>Začni pri srednjem C na pomožni črti. Ko se toni višajo, se izmenjujejo črte in prostori. Pred premikom preveri razdaljo do naslednje note.</item>
+        <item>Na spodnji črti je E4. V prostoru nad njo je F4.</item>
+    </string-array>
+    <string-array name="lesson_bass">
+        <item>Beri basovski ključ</item>
+        <item>Naj vodi leva roka. Z mezincem zaigraj C in s palcem G.</item>
+        <item>Levi mezinec položi na C3, palec pa na G3. C je v drugem prostoru basovskega črtovja, G pa v najvišjem.</item>
+        <item>Poišči C3, oktavo pod srednjim C. Nato pojdi na E3 in G3.</item>
+    </string-array>
+    <string-array name="lesson_cross">
+        <item>Podaj melodijo</item>
+        <item>Kot žogo si podajaj melodijo iz leve roke v desno.</item>
+        <item>Z levo roko beri spodnje črtovje. Ko na zgornjem odgovori desna roka, levo sprosti.</item>
+        <item>Najprej preberi vsako črtovje posebej, nato poveži obe frazi.</item>
+    </string-array>
+    <string-array name="lesson_pairs">
+        <item>Skupaj na tipke</item>
+        <item>Zaigraj dva tona čisto hkrati. Najprej poskusi z vsako roko posebej.</item>
+        <item>Pred pritiskom pripravi obe roki. Zaigraj enako glasno in sprosti obe tipki skupaj. Ob pritisku morata zazveneti oba tona.</item>
+        <item>Odštevaj tri, dve, ena. Na ena pritisni z obema rokama.</item>
+    </string-array>
+    <string-array name="lesson_anchor">
+        <item>Bas in melodija</item>
+        <item>Leva roka spusti sidro, desna pa pluje naprej.</item>
+        <item>Najprej vadi bas, nato melodijo. Opazuj, kateri toni desne roke se začnejo skupaj z basom. Vaja preverja začetke tonov.</item>
+        <item>Zaigraj bas na začetku vsake skupine. Z desno roko nadaljuj melodijo.</item>
+    </string-array>
+    <string-array name="lesson_thirds">
+        <item>Dva tona hkrati</item>
+        <item>Preskoči belo tipko in zaigraj obe sosedi skupaj. Kako zvenita?</item>
+        <item>Terce zaigraj s palcem in sredincem, nato s kazalcem in prstancem. Oba prsta premakni za enako število belih tipk.</item>
+        <item>Srednja bela tipka naj ostane tiho.</item>
+    </string-array>
+    <string-array name="lesson_triads">
+        <item>Sestavi trozvok</item>
+        <item>Naredi dva skoka. Najprej zaigraj vsak ton posebej, potem vse tri hkrati.</item>
+        <item>Osnovni ton, terco in kvinto zaigraj najprej zaporedoma in nato hkrati. Poslušaj, kako v obeh primerih slišiš isto harmonijo.</item>
+        <item>Za trozvoke na belih tipkah uporabi palec, sredinec in mezinec.</item>
+    </string-array>
+    <string-array name="lesson_inversions">
+        <item>Obrati akorda</item>
+        <item>Najnižji ton prestavi na vrh. Akord ostane v isti družini.</item>
+        <item>Najnižji ton C-durovega trozvoka prestavi za oktavo višje. Poslušaj, kako se spremeni bas, harmonija pa ostane. Roko premakni sproščeno.</item>
+        <item>Obdrži skupna tona. Le najnižjega dvigni za oktavo.</item>
+    </string-array>
+    <string-array name="lesson_subdivide">
+        <item>Razdeli dobo</item>
+        <item>Štej ena in, dve in. Včasih je treba tapniti tudi med klikoma.</item>
+        <item>Ohrani enakomeren utrip in vsako dobo razdeli na polovici. Četrtinka s piko traja eno dobo in pol.</item>
+        <item>Na glas štej tudi polovice dob, na katere ne tapneš.</item>
+    </string-array>
+    <string-array name="lesson_flight">
+        <item>Nadaljuj v ritmu</item>
+        <item>Ujemi hiter par tonov. Če enega izpustiš, se vrni na naslednjo dobo.</item>
+        <item>Začni po štirih uvodnih dobah. Pri osminkah ohrani enakomeren utrip. Če se zmotiš, nadaljuj na naslednjo dobo.</item>
+        <item>Počasi ponavljaj hitri par. Štej ena, dve in, tri, štiri.</item>
+    </string-array>
+    <string-array name="lesson_reel">
+        <item>Roki v gibanju</item>
+        <item>Spodnji toni naj bodo enakomerni, zgoraj pa naj prsti zaplešejo.</item>
+        <item>Bas in melodijo zvadi posebej. Nato v udobnem tempu uskladi začetke tonov. Šele potem pospeši.</item>
+        <item>Z vsako roko posebej zaigraj prve štiri dobe.</item>
+    </string-array>
+    <string-array name="lesson_g_major">
+        <item>Beri v G-duru</item>
+        <item>Zaigraj črno tipko tik desno od F. Slišiš, kako te vleče h G?</item>
+        <item>V G-duru igramo fis. Začni na G4. Uporabi prste 1, 2 in 3, nato spodmakni palec na C5 in nadaljuj s prsti 2, 3, 4 in 5. Prehod naj bo gladek.</item>
+        <item>Fis je prva črna tipka v skupini treh.</item>
+    </string-array>
+    <string-array name="lesson_transpose">
+        <item>Prestavi melodijo</item>
+        <item>Poslušaj, kako se melodija giblje. Zdaj začni na D in ohrani enake razdalje.</item>
+        <item>Nauči se vzorca na C in ga prestavi za dva poltona navzgor na D. Poslušaj veliko terco. Novo različico zaigraj po spominu.</item>
+        <item>Tretji ton je fis, da ohraniš enako razdaljo.</item>
+    </string-array>
+    <string-array name="lesson_perform">
+        <item>Oblikuj izvedbo</item>
+        <item>Naj zgornja melodija zapoje. Spodnji toni naj jo tiho spremljajo.</item>
+        <item>Izberi vrh fraze. Melodija naj izstopa nad spremljavo. Če uporabljaš pedal, ga zamenjaj ob spremembi harmonije. Po igranju oceni ravnovesje med glasovi.</item>
+        <item>Najprej vadi zgornji glas, nato dodaj precej tišji bas.</item>
+        <item>Se je melodija slišala nad basom? Je ob spremembi harmonije prejšnji zvok utihnil? Izberi cilj za naslednjo izvedbo.</item>
+    </string-array>
+</resources>
